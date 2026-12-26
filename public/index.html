@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat App</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="chat-app" aria-label="Chat application">
+      <header class="chat-header">
+        <div class="avatar" aria-hidden="true">C</div>
+        <div>
+          <h1>Community Chat</h1>
+          <div class="status">
+            <span class="status-dot"></span>
+            <span id="connectionStatus">Connected</span>
+          </div>
+        </div>
+      </header>
+
+      <div id="messages" role="log" aria-live="polite"></div>
+
+      <form class="composer" id="messageForm">
+        <input
+          type="text"
+          id="message"
+          placeholder="Type a message..."
+          autocomplete="off"
+          maxlength="500"
+          aria-label="Message"
+        />
+        <button type="submit" id="sendBtn">Send</button>
+      </form>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const form = document.getElementById("messageForm");
+      const messageInput = document.getElementById("message");
+      const allMessages = document.getElementById("messages");
+      const connectionStatus = document.getElementById("connectionStatus");
+
+      socket.on("message", (message) => {
+        const p = document.createElement("div");
+        p.className = "message";
+        p.textContent = message;
+        allMessages.appendChild(p);
+        allMessages.scrollTop = allMessages.scrollHeight;
+      });
+
+      socket.on("connect", () => {
+        connectionStatus.textContent = "Connected";
+      });
+
+      socket.on("disconnect", () => {
+        connectionStatus.textContent = "Reconnecting...";
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        socket.emit("user-message", message);
+        messageInput.value = "";
+        messageInput.focus();
+      });
+
+      messageInput.focus();
+    </script>
+  </body>
+</html>
